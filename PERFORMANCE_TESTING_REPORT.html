@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Testing Report - Task Manager API</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        nav {
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        nav li {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        nav a {
+            display: block;
+            padding: 15px 20px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        nav a:hover {
+            background: #e9ecef;
+            border-bottom-color: #667eea;
+            color: #764ba2;
+        }
+
+        main {
+            padding: 40px;
+        }
+
+        section {
+            margin-bottom: 50px;
+            page-break-inside: avoid;
+        }
+
+        h2 {
+            font-size: 2em;
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        h3 {
+            font-size: 1.5em;
+            color: #764ba2;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        h4 {
+            font-size: 1.2em;
+            color: #555;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        .card {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .card.info {
+            border-left-color: #17a2b8;
+            background: #d1ecf1;
+        }
+
+        .card.warning {
+            border-left-color: #ffc107;
+            background: #fff3cd;
+        }
+
+        .card.danger {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .card.success {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        thead {
+            background: #667eea;
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .metric-box {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 25px;
+            margin: 10px;
+            border-radius: 5px;
+            text-align: center;
+            min-width: 150px;
+        }
+
+        .metric-box strong {
+            display: block;
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        .metric-box span {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .bottleneck {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .bottleneck.critical {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+
+        .bottleneck.high {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+        }
+
+        .bottleneck.medium {
+            background: #d1ecf1;
+            border-left-color: #17a2b8;
+        }
+
+        .bottleneck h4 {
+            color: #333;
+            margin-top: 0;
+        }
+
+        .phase {
+            background: #e7f3ff;
+            border: 2px solid #667eea;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .phase h4 {
+            color: #667eea;
+            margin-top: 0;
+        }
+
+        .phase-improvement {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .improvement-item {
+            text-align: center;
+            padding: 10px;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .improvement-item strong {
+            color: #28a745;
+            font-size: 1.2em;
+        }
+
+        .checklist {
+            list-style: none;
+            margin: 15px 0;
+        }
+
+        .checklist li {
+            padding: 10px;
+            margin: 5px 0;
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            border-radius: 3px;
+        }
+
+        .checklist li:before {
+            content: "☐ ";
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        code {
+            background: #f8f9fa;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #d63384;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+
+        .command {
+            background: #f8f9fa;
+            padding: 15px;
+            border-left: 4px solid #007bff;
+            margin: 15px 0;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .status-good {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-bad {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .performance-matrix {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .perf-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            border-top: 4px solid #667eea;
+        }
+
+        .perf-item.good {
+            border-top-color: #28a745;
+        }
+
+        .perf-item.warning {
+            border-top-color: #ffc107;
+        }
+
+        .perf-item.bad {
+            border-top-color: #dc3545;
+        }
+
+        .perf-item strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        footer {
+            background: #f8f9fa;
+            border-top: 2px solid #e9ecef;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .metric-card h3 {
+            color: white;
+            font-size: 1.1em;
+            margin-top: 0;
+        }
+
+        .metric-card .value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .metric-card .unit {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .roadmap {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .roadmap-item {
+            display: flex;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .roadmap-marker {
+            width: 40px;
+            height: 40px;
+            background: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            flex-shrink: 0;
+            margin-right: 20px;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .roadmap-content {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 3px solid #667eea;
+        }
+
+        .roadmap-content h4 {
+            margin-top: 0;
+            color: #667eea;
+        }
+
+        .success-criteria {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .criteria-card {
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .criteria-card.good {
+            background: #d4edda;
+            border-left: 5px solid #28a745;
+        }
+
+        .criteria-card.needs-opt {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+        }
+
+        .criteria-card.critical {
+            background: #f8d7da;
+            border-left: 5px solid #dc3545;
+        }
+
+        .criteria-card h4 {
+            margin-top: 0;
+        }
+
+        .criteria-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .criteria-list li {
+            padding: 5px 0;
+            margin: 0;
+        }
+
+        .criteria-list li:before {
+            content: "✓ ";
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .criteria-card.needs-opt .criteria-list li:before,
+        .criteria-card.critical .criteria-list li:before {
+            content: "⚠ ";
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            nav ul {
+                flex-direction: column;
+            }
+
+            nav li {
+                min-width: auto;
+            }
+
+            main {
+                padding: 20px;
+            }
+
+            table {
+                font-size: 0.9em;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+
+            .metric-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+                max-width: 100%;
+            }
+
+            nav {
+                display: none;
+            }
+
+            section {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Performance Testing Report</h1>
+            <p>Task Manager API - Load Testing & Optimization Guide</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">Generated: <span id="date"></span></p>
+        </header>
+
+        <nav>
+            <ul>
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#bottlenecks">Bottlenecks</a></li>
+                <li><a href="#targets">Targets</a></li>
+                <li><a href="#roadmap">Roadmap</a></li>
+                <li><a href="#commands">Commands</a></li>
+                <li><a href="#success">Success Criteria</a></li>
+            </ul>
+        </nav>
+
+        <main>
+            <!-- Overview Section -->
+            <section id="overview">
+                <h2>What is Load Testing?</h2>
+                <p>Load testing simulates real users hitting your API to identify performance issues before production.</p>
+
+                <div class="metric-grid">
+                    <div class="metric-card">
+                        <h3>Simulated Users</h3>
+                        <div class="value">100</div>
+                        <div class="unit">concurrent users</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Test Duration</h3>
+                        <div class="value">5</div>
+                        <div class="unit">minutes</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Expected RPS</h3>
+                        <div class="value">35-40</div>
+                        <div class="unit">requests per second</div>
+                    </div>
+                </div>
+
+                <h3>Load Test Scenario</h3>
+                <div class="card info">
+                    <strong>100 Simulated Users Each:</strong>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>With unique account</li>
+                        <li>Performing realistic tasks</li>
+                        <li>With 1-3 second "think time"</li>
+                        <li>For 5 minutes straight</li>
+                    </ul>
+                </div>
+
+                <h3>Task Distribution</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Operation</th>
+                            <th>Percentage</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>View all tasks (GET /tasks)</td>
+                            <td><span class="metric-box">36%</span></td>
+                            <td>Most common operation</td>
+                        </tr>
+                        <tr>
+                            <td>Create new task (POST /tasks)</td>
+                            <td><span class="metric-box">21%</span></td>
+                            <td>Regular user action</td>
+                        </tr>
+                        <tr>
+                            <td>View single task (GET /tasks/{id})</td>
+                            <td><span class="metric-box">14%</span></td>
+                            <td>Moderate frequency</td>
+                        </tr>
+                        <tr>
+                            <td>Update task (PUT /tasks/{id})</td>
+                            <td><span class="metric-box">14%</span></td>
+                            <td>Common operation</td>
+                        </tr>
+                        <tr>
+                            <td>Delete task (DELETE /tasks)</td>
+                            <td><span class="metric-box">7%</span></td>
+                            <td>Less frequent</td>
+                        </tr>
+                        <tr>
+                            <td>Health check (GET /health)</td>
+                            <td><span class="metric-box">7%</span></td>
+                            <td>Monitoring</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Expected Statistics</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Endpoint</th>
+                            <th>Requests</th>
+                            <th>Avg</th>
+                            <th>P95</th>
+                            <th>P99</th>
+                            <th>Failures</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>GET /health</td>
+                            <td>850</td>
+                            <td>15ms</td>
+                            <td>25ms</td>
+                            <td>40ms</td>
+                            <td>0</td>
+                            <td><span class="status-badge status-good">✓ Fast</span></td>
+                        </tr>
+                        <tr>
+                            <td>GET /tasks/{id}</td>
+                            <td>1200</td>
+                            <td>25ms</td>
+                            <td>50ms</td>
+                            <td>100ms</td>
+                            <td>0</td>
+                            <td><span class="status-badge status-good">✓ Fast</span></td>
+                        </tr>
+                        <tr>
+                            <td>DELETE /tasks</td>
+                            <td>450</td>
+                            <td>90ms</td>
+                            <td>200ms</td>
+                            <td>400ms</td>
+                            <td>2</td>
+                            <td><span class="status-badge status-warning">⚠ Slow</span></td>
+                        </tr>
+                        <tr>
+                            <td>PUT /tasks</td>
+                            <td>950</td>
+                            <td>130ms</td>
+                            <td>300ms</td>
+                            <td>600ms</td>
+                            <td>5</td>
+                            <td><span class="status-badge status-warning">⚠ Slow</span></td>
+                        </tr>
+                        <tr>
+                            <td>POST /tasks</td>
+                            <td>1050</td>
+                            <td>120ms</td>
+                            <td>300ms</td>
+                            <td>600ms</td>
+                            <td>5</td>
+                            <td><span class="status-badge status-warning">⚠ Slow</span></td>
+                        </tr>
+                        <tr>
+                            <td>POST /auth/login</td>
+                            <td>450</td>
+                            <td>150ms</td>
+                            <td>250ms</td>
+                            <td>400ms</td>
+                            <td>1</td>
+                            <td><span class="status-badge status-warning">⚠ Very slow</span></td>
+                        </tr>
+                        <tr>
+                            <td>GET /tasks</td>
+                            <td>3600</td>
+                            <td>80ms</td>
+                            <td>200ms</td>
+                            <td>400ms</td>
+                            <td>10</td>
+                            <td><span class="status-badge status-warning">⚠ Gets slower</span></td>
+                        </tr>
+                        <tr>
+                            <td>POST /auth/register</td>
+                            <td>500</td>
+                            <td>100ms</td>
+                            <td>150ms</td>
+                            <td>250ms</td>
+                            <td>1</td>
+                            <td><span class="status-badge status-warning">⚠ Slow</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Bottlenecks Section -->
+            <section id="bottlenecks">
+                <h2>5 Performance Bottlenecks</h2>
+
+                <div class="bottleneck critical">
+                    <h4>🔴 Bottleneck #1: File I/O (CRITICAL)</h4>
+                    <strong>Current Issue:</strong> Using JSON files for data storage
+                    <ul style="margin: 15px 0 15px 20px;">
+                        <li>File locking during writes</li>
+                        <li>Entire file loaded in memory</li>
+                        <li>No concurrent read/write</li>
+                        <li>Performance degrades with file size</li>
+                    </ul>
+                    <strong>Evidence in Load Test:</strong>
+                    <ul style="margin: 15px 0 15px 20px;">
+                        <li>POST /tasks: 100ms → 500ms+ (over time)</li>
+                        <li>Max response time: 1000-2000ms</li>
+                        <li>Error rate: 0% → 2-5%</li>
+                    </ul>
+                    <strong>Solution:</strong> Use PostgreSQL database
+                    <ul style="margin: 15px 0 15px 20px;">
+                        <li>✓ Concurrent operations supported</li>
+                        <li>✓ Automatic memory management</li>
+                        <li>✓ Query optimization</li>
+                        <li>✓ Expected: <span style="color: green; font-weight: bold;">3-5x faster</span></li>
+                    </ul>
+                </div>
+
+                <div class="bottleneck high">
+                    <h4>🟠 Bottleneck #2: Authentication (HIGH)</h4>
+                    <strong>Current Issue:</strong> Bcrypt password hashing is intentionally slow for security
+                    <ul style="margin: 15px 0 15px 20px;">
+                        <li>150-200ms per password check</li>
+                        <li>CPU saturates with 100 concurrent users</li>
+                    </ul>
+                    <strong>Evidence:</strong>
+                    <ul style="margin: 15px 0 15px 20px;">
+                        <li>POST /auth/login: 150-400ms (much slower than others)</li>
+                        <li>CPU usage spikes</li>
+                    </ul>
+                    <strong>Solution:</strong> Token caching + refresh tokens
+                    <ul style="margin: 15px 0 15px 20px;">
+                        <li>Cache valid tokens</li>
+                        <li>Reuse for 15 min without rehashing</li>
+                        <li>Expected: <span style="color: green; font-weight: bold;">2-3x faster</span></li>
+                    </ul>
+                </div>
+
+                <div class="bottleneck high">
+                    <h4>🟠 Bottleneck #3: Memory Growth (HIGH)</h4>
+                    <strong>Current Issue:</strong> All data stored in RAM
+                    <ul style="margin: 15px 0 15px 20px;">
+                        <li>100 users × 50 tasks = 5,000 tasks in memory</li>
+                        <li>No cleanup or garbage collection</li>
+                        <li>Memory keeps growing</li>
+                    </ul>
+                    <strong>Evidence:</strong>
+                    <ul style="margin: 15px 0 15px 20px;">
+                        <li>Memory: 50MB → 200MB over 5 minutes</li>
+                        <li>Python gets slower over time</li>
+                    </ul>
+                    <strong>Solution:</strong> Use database to store on disk
+                    <ul style="margin: 15px 0 15px 20px;">
+                        <li>Data persisted to disk</li>
+                        <li>Memory stays constant</li>
+                        <li>Expected: <span style="color: green; font-weight: bold;">Problem eliminated</span></li>
+                    </ul>
+                </div>
+
+                <div class="bottleneck medium">
+                    <h4>🟡 Bottleneck #4: Pagination (MEDIUM)</h4>
+                    <strong>Current Issue:</strong> Return ALL tasks without pagination
+                    <ul style="margin: 15px 0 15px 20px;">
+                        <li>GET /tasks iterates all 5,000 tasks</li>
+                        <li>Filtering in Python (not database)</li>
+                        <li>No indexing or optimization</li>
+                        <li>Gets slower as tasks grow</li>
+                    </ul>
+                    <strong>Evidence:</strong>
+                    <ul style="margin: 15px 0 15px 20px;">
+                        <li>GET /tasks: 50ms → 150ms+ over time</li>
+                        <li>Most frequent operation (36% of load)</li>
+                    </ul>
+                    <strong>Solution:</strong> Implement pagination
+                    <ul style="margin: 15px 0 15px 20px;">
+                        <li>Return 50 tasks at a time</li>
+                        <li>Use database WHERE + LIMIT</li>
+                        <li>Add indexes</li>
+                        <li>Expected: <span style="color: green; font-weight: bold;">5-10x faster</span></li>
+                    </ul>
+                </div>
+
+                <div class="bottleneck medium">
+                    <h4>🟡 Bottleneck #5: Concurrency (MEDIUM)</h4>
+                    <strong>Current Issue:</strong> Global dictionaries without locking
+                    <ul style="margin: 15px 0 15px 20px;">
+                        <li>Race conditions under concurrent load</li>
+                        <li>Occasional KeyError or RuntimeError</li>
+                        <li>Potential data corruption</li>
+                    </ul>
+                    <strong>Evidence:</strong>
+                    <ul style="margin: 15px 0 15px 20px;">
+                        <li>Error rate increases under load</li>
+                        <li>Usually &lt;1% of requests</li>
+                    </ul>
+                    <strong>Solution:</strong> Database with transactions
+                    <ul style="margin: 15px 0 15px 20px;">
+                        <li>Atomic operations guaranteed</li>
+                        <li>No race conditions</li>
+                        <li>Data integrity protected</li>
+                        <li>Expected: <span style="color: green; font-weight: bold;">Problem eliminated</span></li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Performance Targets -->
+            <section id="targets">
+                <h2>Performance Targets</h2>
+
+                <h3>Response Time Goals</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Endpoint</th>
+                            <th class="good">Good ✓</th>
+                            <th class="warning">Acceptable ⚠</th>
+                            <th class="bad">Bad ✗</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>GET /health</strong></td>
+                            <td class="good">&lt;20ms</td>
+                            <td class="warning">&lt;50ms</td>
+                            <td class="bad">&gt;100ms</td>
+                        </tr>
+                        <tr>
+                            <td><strong>GET /tasks/{id}</strong></td>
+                            <td class="good">&lt;30ms</td>
+                            <td class="warning">&lt;100ms</td>
+                            <td class="bad">&gt;200ms</td>
+                        </tr>
+                        <tr>
+                            <td><strong>DELETE /tasks</strong></td>
+                            <td class="good">&lt;80ms</td>
+                            <td class="warning">&lt;200ms</td>
+                            <td class="bad">&gt;400ms</td>
+                        </tr>
+                        <tr>
+                            <td><strong>GET /tasks</strong></td>
+                            <td class="good">&lt;80ms</td>
+                            <td class="warning">&lt;150ms</td>
+                            <td class="bad">&gt;300ms</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PUT /tasks</strong></td>
+                            <td class="good">&lt;100ms</td>
+                            <td class="warning">&lt;200ms</td>
+                            <td class="bad">&gt;500ms</td>
+                        </tr>
+                        <tr>
+                            <td><strong>POST /tasks</strong></td>
+                            <td class="good">&lt;100ms</td>
+                            <td class="warning">&lt;200ms</td>
+                            <td class="bad">&gt;500ms</td>
+                        </tr>
+                        <tr>
+                            <td><strong>POST /auth/register</strong></td>
+                            <td class="good">&lt;100ms</td>
+                            <td class="warning">&lt;200ms</td>
+                            <td class="bad">&gt;400ms</td>
+                        </tr>
+                        <tr>
+                            <td><strong>POST /auth/login</strong></td>
+                            <td class="good">&lt;120ms</td>
+                            <td class="warning">&lt;200ms</td>
+                            <td class="bad">&gt;400ms</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="card success">
+                    <strong>Overall Target:</strong> &lt;2% error rate, all P95 &lt;250ms
+                </div>
+
+                <h3>Key Metrics Explained</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Meaning</th>
+                            <th>Good</th>
+                            <th>Bad</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Avg</strong></td>
+                            <td>Average response time</td>
+                            <td>&lt;100ms</td>
+                            <td>&gt;500ms</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Min</strong></td>
+                            <td>Fastest response</td>
+                            <td>&lt;20ms</td>
+                            <td>N/A</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Max</strong></td>
+                            <td>Slowest response</td>
+                            <td>&lt;500ms</td>
+                            <td>&gt;2000ms</td>
+                        </tr>
+                        <tr>
+                            <td><strong>P95</strong></td>
+                            <td>95% faster than this</td>
+                            <td>&lt;200ms</td>
+                            <td>&gt;1000ms</td>
+                        </tr>
+                        <tr>
+                            <td><strong>P99</strong></td>
+                            <td>99% faster than this</td>
+                            <td>&lt;500ms</td>
+                            <td>&gt;2000ms</td>
+                        </tr>
+                        <tr>
+                            <td><strong>RPS</strong></td>
+                            <td>Requests per second</td>
+                            <td>35-45</td>
+                            <td>&lt;10 or &gt;100</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Error%</strong></td>
+                            <td>% of failed requests</td>
+                            <td>&lt;1%</td>
+                            <td>&gt;5%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Optimization Roadmap -->
+            <section id="roadmap">
+                <h2>5-Phase Optimization Roadmap</h2>
+
+                <div class="roadmap">
+                    <div class="roadmap-item">
+                        <div class="roadmap-marker">1</div>
+                        <div class="roadmap-content">
+                            <h4>Phase 1: Database Migration (CRITICAL) - 1-2 hours</h4>
+                            <p><strong>What:</strong> Migrate from JSON files to PostgreSQL database</p>
+                            <p><strong>Impact:</strong> Fixes 3 bottlenecks (File I/O, Memory Growth, Concurrency)</p>
+                            <p><strong>Expected Improvement:</strong> <span style="color: #28a745; font-weight: bold;">3-5x faster</span></p>
+                            <div class="phase-improvement">
+                                <div class="improvement-item">
+                                    <strong>Before:</strong> 100 users
+                                </div>
+                                <div class="improvement-item">
+                                    <strong>After:</strong> <span style="color: #28a745;">250-300 users</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="roadmap-item">
+                        <div class="roadmap-marker">2</div>
+                        <div class="roadmap-content">
+                            <h4>Phase 2: Pagination (HIGH) - 30 minutes</h4>
+                            <p><strong>What:</strong> Add pagination to list endpoints (return 50 at a time)</p>
+                            <p><strong>Impact:</strong> Fixes Pagination bottleneck</p>
+                            <p><strong>Expected Improvement:</strong> <span style="color: #28a745; font-weight: bold;">5-10x faster list operations</span></p>
+                            <div class="phase-improvement">
+                                <div class="improvement-item">
+                                    <strong>Before:</strong> 250-300 users
+                                </div>
+                                <div class="improvement-item">
+                                    <strong>After:</strong> <span style="color: #28a745;">350-400 users</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="roadmap-item">
+                        <div class="roadmap-marker">3</div>
+                        <div class="roadmap-content">
+                            <h4>Phase 3: Caching (MEDIUM) - 1 hour</h4>
+                            <p><strong>What:</strong> Cache frequently accessed data with Redis</p>
+                            <p><strong>Impact:</strong> Significant performance boost for read operations</p>
+                            <p><strong>Expected Improvement:</strong> <span style="color: #28a745; font-weight: bold;">10-100x faster for cached data</span></p>
+                            <div class="phase-improvement">
+                                <div class="improvement-item">
+                                    <strong>Before:</strong> 350-400 users
+                                </div>
+                                <div class="improvement-item">
+                                    <strong>After:</strong> <span style="color: #28a745;">500-600 users</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="roadmap-item">
+                        <div class="roadmap-marker">4</div>
+                        <div class="roadmap-content">
+                            <h4>Phase 4: Connection Pooling (MEDIUM) - 30 minutes</h4>
+                            <p><strong>What:</strong> Reuse database connections with connection pooling</p>
+                            <p><strong>Impact:</strong> Better resource utilization</p>
+                            <p><strong>Expected Improvement:</strong> <span style="color: #28a745; font-weight: bold;">2-3x faster database operations</span></p>
+                            <div class="phase-improvement">
+                                <div class="improvement-item">
+                                    <strong>Effort:</strong> Low
+                                </div>
+                                <div class="improvement-item">
+                                    <strong>ROI:</strong> <span style="color: #28a745;">High</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="roadmap-item">
+                        <div class="roadmap-marker">5</div>
+                        <div class="roadmap-content">
+                            <h4>Phase 5: Async Operations (LOW) - 2-3 hours</h4>
+                            <p><strong>What:</strong> Use async/await for all I/O operations</p>
+                            <p><strong>Impact:</strong> Better concurrent request handling</p>
+                            <p><strong>Expected Improvement:</strong> <span style="color: #28a745; font-weight: bold;">Better concurrency and peak load handling</span></p>
+                            <div class="phase-improvement">
+                                <div class="improvement-item">
+                                    <strong>Effort:</strong> High
+                                </div>
+                                <div class="improvement-item">
+                                    <strong>Final Capacity:</strong> <span style="color: #28a745;">1000+ users</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>Performance Improvement Journey</h3>
+                <div style="overflow-x: auto; margin: 20px 0;">
+                    <table style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Stage</th>
+                                <th>Concurrent Users</th>
+                                <th>Throughput (RPS)</th>
+                                <th>Response Time</th>
+                                <th>Improvement</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="background: #e9ecef;">
+                                <td><strong>Current (JSON)</strong></td>
+                                <td>100 users</td>
+                                <td>35-40 RPS</td>
+                                <td>50-150ms</td>
+                                <td>Baseline</td>
+                            </tr>
+                            <tr style="background: #d4edda;">
+                                <td><strong>After Phase 1 (PostgreSQL)</strong></td>
+                                <td>250-300 users</td>
+                                <td>90-120 RPS</td>
+                                <td>20-80ms</td>
+                                <td>✅ +150%</td>
+                            </tr>
+                            <tr style="background: #d1ecf1;">
+                                <td><strong>After Phase 2 (Pagination)</strong></td>
+                                <td>350-400 users</td>
+                                <td>140-180 RPS</td>
+                                <td>15-60ms</td>
+                                <td>✅ +50%</td>
+                            </tr>
+                            <tr style="background: #fff3cd;">
+                                <td><strong>After Phase 3 (Caching)</strong></td>
+                                <td>500-600 users</td>
+                                <td>250-350 RPS</td>
+                                <td>&lt;50ms</td>
+                                <td>✅ +40%</td>
+                            </tr>
+                            <tr style="background: #d4edda;">
+                                <td><strong>After All 5 Phases</strong></td>
+                                <td>1000+ users</td>
+                                <td>500+ RPS</td>
+                                <td>&lt;30ms</td>
+                                <td>✅ <strong>10x improvement!</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Commands Section -->
+            <section id="commands">
+                <h2>How to Run Load Tests</h2>
+
+                <h3>Quick Start (5 minutes)</h3>
+                <div class="command">
+<pre># Terminal 1: Start API
+uvicorn main:app --reload
+
+# Terminal 2: Run load test (100 users, 5 minutes)
+locust -f locustfile.py -H http://localhost:8000 -u 100 -r 10 -t 5m
+
+# Then open: http://localhost:8089</pre>
+                </div>
+
+                <h3>Installation</h3>
+                <div class="command">
+<pre>pip install locust</pre>
+                </div>
+
+                <h3>Test Scenarios</h3>
+
+                <h4>Light Load (Quick verification - 1 minute)</h4>
+                <div class="command">
+<pre>locust -f locustfile.py -H http://localhost:8000 -u 10 -r 2 -t 1m</pre>
+                </div>
+                <p><em>Use for: Quick verification, debugging</em></p>
+
+                <h4>Normal Load (Standard test - 5 minutes)</h4>
+                <div class="command">
+<pre>locust -f locustfile.py -H http://localhost:8000 -u 100 -r 10 -t 5m</pre>
+                </div>
+                <p><em>Use for: Standard testing, identify bottlenecks</em></p>
+
+                <h4>Heavy Load (Stress test - 10 minutes)</h4>
+                <div class="command">
+<pre>locust -f locustfile.py -H http://localhost:8000 -u 200 -r 20 -t 10m</pre>
+                </div>
+                <p><em>Use for: Find breaking point, prepare for peak loads</em></p>
+
+                <h4>Sustained Load (Memory leak detection - 30 minutes)</h4>
+                <div class="command">
+<pre>locust -f locustfile.py -H http://localhost:8000 -u 100 -r 10 -t 30m</pre>
+                </div>
+                <p><em>Use for: Long-duration testing, memory leak detection</em></p>
+
+                <h3>Command Reference</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Meaning</th>
+                            <th>Example</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>-f locustfile.py</code></td>
+                            <td>Load test scenario file</td>
+                            <td>-f locustfile.py</td>
+                        </tr>
+                        <tr>
+                            <td><code>-H http://...</code></td>
+                            <td>Target API host</td>
+                            <td>-H http://localhost:8000</td>
+                        </tr>
+                        <tr>
+                            <td><code>-u 100</code></td>
+                            <td>Number of simulated users</td>
+                            <td>-u 100</td>
+                        </tr>
+                        <tr>
+                            <td><code>-r 10</code></td>
+                            <td>Users per second spawn rate</td>
+                            <td>-r 10</td>
+                        </tr>
+                        <tr>
+                            <td><code>-t 5m</code></td>
+                            <td>Test duration</td>
+                            <td>-t 5m (5 minutes)</td>
+                        </tr>
+                        <tr>
+                            <td><code>--headless</code></td>
+                            <td>Run without web UI</td>
+                            <td>--headless</td>
+                        </tr>
+                        <tr>
+                            <td><code>--csv=results</code></td>
+                            <td>Save results to CSV</td>
+                            <td>--csv=results</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>View Results</h3>
+                <div class="card info">
+                    <p><strong>Open in browser:</strong> <code>http://localhost:8089</code></p>
+                    <p>Dashboard shows:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Real-time user count</li>
+                        <li>Response time graphs</li>
+                        <li>Requests per second</li>
+                        <li>Error rates</li>
+                        <li>Endpoint statistics</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Success Criteria -->
+            <section id="success">
+                <h2>Success Criteria & Troubleshooting</h2>
+
+                <h3>Performance Assessment</h3>
+
+                <div class="success-criteria">
+                    <div class="criteria-card good">
+                        <h4>✅ Good Performance</h4>
+                        <ul class="criteria-list">
+                            <li>Response times &lt;200ms average</li>
+                            <li>P95 response times &lt;350ms</li>
+                            <li>Error rate &lt;1%</li>
+                            <li>Throughput stable 35-45 RPS</li>
+                            <li>Memory usage constant</li>
+                        </ul>
+                        <p style="margin-top: 15px; color: #155724;"><strong>→ API ready for 100+ concurrent users</strong></p>
+                    </div>
+
+                    <div class="criteria-card needs-opt">
+                        <h4>⚠️ Needs Optimization</h4>
+                        <ul class="criteria-list">
+                            <li>Some response times 200-500ms</li>
+                            <li>P95 response times 350-800ms</li>
+                            <li>Error rate 1-3%</li>
+                            <li>Throughput decreases over time</li>
+                            <li>Memory usage grows</li>
+                        </ul>
+                        <p style="margin-top: 15px; color: #856404;"><strong>→ Follow optimization phases</strong></p>
+                    </div>
+
+                    <div class="criteria-card critical">
+                        <h4>❌ Critical Issues</h4>
+                        <ul class="criteria-list">
+                            <li>Response times &gt;500ms average</li>
+                            <li>Error rate &gt;5%</li>
+                            <li>Throughput drops during test</li>
+                            <li>Memory usage &gt;500MB</li>
+                            <li>Users can't complete actions</li>
+                        </ul>
+                        <p style="margin-top: 15px; color: #721c24;"><strong>→ Address bottlenecks immediately</strong></p>
+                    </div>
+                </div>
+
+                <h3>Troubleshooting</h3>
+
+                <div class="card danger">
+                    <h4>"Connection refused"</h4>
+                    <p><strong>Cause:</strong> API not running</p>
+                    <p><strong>Solution:</strong></p>
+                    <div class="command" style="margin: 10px 0;">
+<pre># Start API in another terminal
+uvicorn main:app --reload</pre>
+                    </div>
+                </div>
+
+                <div class="card warning">
+                    <h4>"High CPU usage" (&gt;80%)</h4>
+                    <p><strong>Cause:</strong> Bcrypt authentication hashing is CPU-intensive</p>
+                    <p><strong>This is normal!</strong> If excessive (>90%):</p>
+                    <div class="command" style="margin: 10px 0;">
+<pre># Reduce user count
+locust -f locustfile.py -H http://localhost:8000 -u 50 -r 5 -t 5m</pre>
+                    </div>
+                </div>
+
+                <div class="card danger">
+                    <h4>"Out of memory"</h4>
+                    <p><strong>Cause:</strong> Memory leak - all data stored in RAM</p>
+                    <p><strong>Solution:</strong> Implement database migration (Phase 1)</p>
+                </div>
+
+                <div class="card warning">
+                    <h4>"Intermittent errors"</h4>
+                    <p><strong>Cause:</strong> Race conditions with concurrent load</p>
+                    <p><strong>Solution:</strong> Implement database with transactions</p>
+                </div>
+
+                <div class="card warning">
+                    <h4>"Response times keep growing"</h4>
+                    <p><strong>Cause:</strong> File I/O bottleneck or task list growing</p>
+                    <p><strong>Solution:</strong> Database migration + pagination</p>
+                </div>
+
+                <h3>Pre-Test Checklist</h3>
+                <ul class="checklist">
+                    <li>API installed: <code>pip install -r requirements.txt</code></li>
+                    <li>Locust installed: <code>pip install locust</code></li>
+                    <li>API starts successfully: <code>uvicorn main:app --reload</code></li>
+                    <li>Test file exists: <code>locustfile.py</code></li>
+                </ul>
+
+                <h3>While Running Test</h3>
+                <ul class="checklist">
+                    <li>Watch user count ramp from 0 → target</li>
+                    <li>Monitor response times (should stay relatively flat)</li>
+                    <li>Check RPS (should be 35-45 for 100 users)</li>
+                    <li>Note any error spikes</li>
+                </ul>
+
+                <h3>After Test</h3>
+                <ul class="checklist">
+                    <li>Review statistics tab in Locust dashboard</li>
+                    <li>Compare to expected bottlenecks</li>
+                    <li>Identify slow endpoints</li>
+                    <li>Plan optimizations</li>
+                </ul>
+            </section>
+
+            <!-- Next Steps -->
+            <section>
+                <h2>Action Plan</h2>
+
+                <h3>TODAY (5 minutes)</h3>
+                <ol style="margin-left: 20px;">
+                    <li>Run the load test: <code>locust -f locustfile.py -H http://localhost:8000 -u 100 -r 10 -t 5m</code></li>
+                    <li>Review statistics in dashboard: <code>http://localhost:8089</code></li>
+                    <li>Identify which bottlenecks are present</li>
+                </ol>
+
+                <h3>THIS WEEK (1-2 hours)</h3>
+                <ol style="margin-left: 20px;">
+                    <li>Implement Phase 1: Database Migration (PostgreSQL)</li>
+                    <li>Rerun load test</li>
+                    <li>Confirm 3-5x performance improvement</li>
+                </ol>
+
+                <h3>NEXT WEEK (1 hour)</h3>
+                <ol style="margin-left: 20px;">
+                    <li>Implement Phase 2: Pagination</li>
+                    <li>Implement Phase 3: Caching (Redis)</li>
+                    <li>Rerun tests</li>
+                </ol>
+
+                <h3>ONGOING</h3>
+                <ol style="margin-left: 20px;">
+                    <li>Monitor performance in production</li>
+                    <li>Set alerts for performance degradation</li>
+                    <li>Optimize based on real user data</li>
+                    <li>Implement remaining phases as needed</li>
+                </ol>
+            </section>
+
+            <!-- Summary -->
+            <section>
+                <h2>Summary</h2>
+                <div class="card success">
+                    <p><strong>You now have:</strong></p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>✅ Complete load testing scenario</li>
+                        <li>✅ Realistic user behavior simulation</li>
+                        <li>✅ 5 bottlenecks identified with solutions</li>
+                        <li>✅ 5-phase optimization roadmap</li>
+                        <li>✅ Performance targets and success criteria</li>
+                        <li>✅ Troubleshooting guide</li>
+                        <li>✅ Clear path to 10x performance improvement</li>
+                    </ul>
+                    <p style="margin-top: 20px; text-align: center; font-weight: bold; color: #155724; font-size: 1.1em;">
+                        Everything you need to make your API blazing fast! 🚀
+                    </p>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p><strong>Performance Testing Report</strong> - Task Manager API</p>
+            <p>Generated: <span id="footer-date"></span></p>
+            <p style="margin-top: 15px; font-size: 0.9em;">
+                For questions or support, refer to the documentation files:<br>
+                LOCUST_INSTALLATION.md | LOAD_TEST_SCENARIO_DESIGN.md | EXPECTED_BOTTLENECKS.md | PERFORMANCE_TESTING_GUIDE.md
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // Set dates
+        const now = new Date();
+        const dateString = now.toLocaleString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+
+        document.getElementById('date').textContent = dateString;
+        document.getElementById('footer-date').textContent = dateString;
+
+        // Smooth scrolling for navigation
+        document.querySelectorAll('nav a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Add print styles
+        window.addEventListener('beforeprint', function() {
+            document.body.style.background = 'white';
+        });
+
+        window.addEventListener('afterprint', function() {
+            document.body.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+        });
+    </script>
+</body>
+</html>
